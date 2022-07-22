@@ -33,10 +33,13 @@ public class ConvertRGBtoHex extends General {
             }
             hex = new StringBuilder(hex.substring(0, hex.length() - 2));
             applicationLogger.writeToInfoLog("Hex value  : " + hex.toString());
-            storeData(hexValueKey, hex.toString().toLowerCase());
-
-            actionResponse.setExecutionResult(ExecutionResult.PASSED);
-            actionResponse.setMessage(String.format("The %s '%s' is stored successfully in the key '%s'.", "hexValue", hex.toString(), hexValueKey));
+            if (storeData(hexValueKey, hex.toString().toLowerCase())) {
+                actionResponse.setExecutionResult(ExecutionResult.PASSED);
+                actionResponse.setMessage(String.format("The %s '%s' is stored successfully in the key '%s'.", "hexValue", hex.toString(), hexValueKey));
+            } else {
+                actionResponse.setExecutionResult(ExecutionResult.FAILED);
+                actionResponse.setMessage(String.format("Failed to store the %s '%s' in the key '%s'.", "hexValue", hex.toString(), hexValueKey));
+            }
         } catch (Exception ex) {
             applicationLogger.writeToErrorLog(ex);
             actionResponse.setMessage("Exception occurred : " + ex.getMessage(), FailureCategories.Category.ACTION_FAILURE);
