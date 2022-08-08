@@ -19,33 +19,30 @@ import org.openqa.selenium.WebDriver;
 
 public class CustomScroll extends General {
 	
-	public ActionResponse CustomScroll(String whereto) {
+	public ActionResponse CustomScroll(String option) {
 		ActionResponse actionResponse = getActionResponse();
 		ApplicationLogger applicationLogger = actionResponse.getApplicationLogger();
-		actionResponse.setExecutionResult(ExecutionResult.FAILED);
 
 		try {
-				applicationLogger.writeToInfoLog("Entered");
-				WebDriver driver = null;
-				driver = getWebDriver();
-				if(whereto=="top") {
+				WebDriver driver = getWebDriver();
+				if(option == "top") {
 					((JavascriptExecutor) driver)
 					.executeScript("window.scrollTo(document.body.scrollHeight, 0)");
 				}
-				else if(whereto=="end") {
+				else if(option == "bottom") {
 					((JavascriptExecutor) driver)
 					.executeScript("window.scrollTo(0, document.body.scrollHeight)");
 				}
 				else {
 					((JavascriptExecutor) driver)
-					.executeScript("window.scrollBy("+whereto+")");
+					.executeScript("window.scrollBy("+option+")");
 				}
 				actionResponse.setExecutionResult(ExecutionResult.PASSED);
-				actionResponse.setMessage("Action executed successfully");
+				actionResponse.setMessage("Scrolled successfully");
 			} catch(Exception ex) {
 				actionResponse.setMessage("Exception occurred : " + ex.getMessage(), FailureCategories.Category.ACTION_FAILURE);
+				actionResponse.setExecutionResult(ExecutionResult.FAILED);
 				applicationLogger.writeToErrorLog(ex);
-				ex.printStackTrace();
 			}
 		return actionResponse;
 	}

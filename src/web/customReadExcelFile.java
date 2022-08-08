@@ -3,6 +3,8 @@ package web;
 import com.qualitia.constants.ExecutionResult;
 import com.qualitia.execution.ActionResponse;
 import com.qualitia.execution.ApplicationLogger;
+import com.qualitia.execution.failureclassifications.FailureCategories;
+import com.qualitia.utilities.StringUtil;
 import com.webdriverfw.Wrappers.General;
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
@@ -18,34 +20,40 @@ public class customReadExcelFile extends General {
 		String line = "";
 		String splitBy = ",";
 		String data = "";
-		int i = Integer.parseInt(index);
+		int new_index = Integer.parseInt(index);
 
 		getWebDriver().manage().timeouts().implicitlyWait(0L, TimeUnit.SECONDS);
 
-		if ((filepath.equals("")) || (filepath == null) || (filepath.isEmpty())) {
-			applicationLogger.writeToInfoLog("The Key passed is not valid. Please Verify.");
+		if (StringUtil.isNullorEmpty(filepath)) {
+			actionResponse.setMessage("The filepath '" + filepath + "'passed is not valid. Please Verify.", FailureCategories.Category.INVALID_TEST_DATA);
+			actionResponse.setExecutionResult(ExecutionResult.FAILED);
+			return actionResponse;
 		}
-		if ((key.equals("")) || (key == null) || (key.isEmpty())) {
-			applicationLogger.writeToInfoLog("The Key passed is not valid. Please Verify.");
+		if (StringUtil.isNullorEmpty(key)) {
+			actionResponse.setMessage("The key '" + key + "'passed is not valid. Please Verify.", FailureCategories.Category.INVALID_TEST_DATA);
+			actionResponse.setExecutionResult(ExecutionResult.FAILED);
+			return actionResponse;
 		}
 		try {
-			//parsing a CSV file into BufferedReader class constructor
 			BufferedReader br = new BufferedReader(new FileReader(filepath));
-			if ((line = br.readLine()) != null)   //returns a Boolean value
+			if ((line = br.readLine()) != null)
 			{
-				String[] file = line.split(splitBy);    // use comma as separator
-				applicationLogger.writeToInfoLog(file[i]);
-				data = file[i];
+				String[] file = line.split(splitBy);
+				data = file[new_index];
 			}
 			String result = data;
-			storeData(key, result);
-			applicationLogger.writeToInfoLog("Execution reached check point 2");
-			actionResponse.setMessage("The data is '" + result + "' and it is stored in " + key);
+			if (storeData(key, result)) {
+				actionResponse.setExecutionResult(ExecutionResult.PASSED);
+				actionResponse.setMessage("Data '" + result + "' is stored in key '" + key + "' successfully.");
+			} else {
+				actionResponse.setExecutionResult(ExecutionResult.FAILED);
+				actionResponse.setMessage("Failed to store data '" + result + "' in key '" + key + "'.");
+			}
 		} catch (IOException e) {
-			actionResponse.setMessage("Exception reading textFile." + e.getMessage());
-			e.printStackTrace();
+			actionResponse.setMessage("Exception occurred : " + e.getMessage(), FailureCategories.Category.ACTION_FAILURE);
+			actionResponse.setExecutionResult(ExecutionResult.FAILED);
+			applicationLogger.writeToErrorLog(e);
 		}
-		actionResponse.setExecutionResult(ExecutionResult.PASSED);
 		return actionResponse;
 	}
 }
