@@ -1,4 +1,4 @@
-/**
+package web; /**
 * Recommendations and Rules for Custom Actions
 * 1. The parameter data types supported are String and Array. 
 * 2. All custom actions must return following integer values only.
@@ -21,7 +21,7 @@ public class dateComparison extends General {
 	/**
 	 * The function tells that first date is after or before or equal to the second date
 	 * It uses compareTo method to compare dates
-	 *And stores the result in Key provided as parameter
+	 * And stores the result in Key provided as parameter
 	 *
 	 * @param dateFormat The date format in which you want to give dates as parameters
 	 * @param firstDate The first date
