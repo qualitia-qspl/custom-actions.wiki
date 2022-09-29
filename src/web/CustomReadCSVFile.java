@@ -1,5 +1,6 @@
 package web;
 
+import com.mysql.jdbc.StringUtils;
 import com.qualitia.constants.ExecutionResult;
 import com.qualitia.execution.ActionResponse;
 import com.qualitia.execution.ApplicationLogger;
@@ -16,7 +17,7 @@ import java.io.FileReader;
 public class CustomReadCSVFile extends General {
 
     /**
-     * This action will store the data of csv file of column which is given as parameter.
+     * This action will read csv file and store the data of particular column which is given as parameter.
      * Stored data is separated by "^" in key.
      *
      * @param filepath location of csv file
@@ -38,7 +39,7 @@ public class CustomReadCSVFile extends General {
             return actionResponse;
         }
         //checking for filepath is empty or not
-        if ((filepath.equals("")) || (filepath == null) || (filepath.isEmpty())) {
+        if (StringUtils.isNullOrEmpty(filepath)) {
             actionResponse.setMessage("The filepath passed is not valid, please Verify.", FailureCategories.Category.INVALID_TEST_DATA);
             actionResponse.setExecutionResult(ExecutionResult.FAILED);
             return actionResponse;
@@ -53,7 +54,7 @@ public class CustomReadCSVFile extends General {
             int col = Integer.parseInt(column);
             BufferedReader br = new BufferedReader(new FileReader(filepath));
             int i = 0, rowCount = 0;
-            //calculating actual column count by length of each line separated by coma
+            //calculating actual column count by length of each line separated by comma
             int actCol = br.readLine().split(splitBy).length;
             // getting row count by counting lines
             while (br.readLine() != null) {
@@ -62,7 +63,7 @@ public class CustomReadCSVFile extends General {
 
             //checking if given column is smaller or equal than actual columns
             if (col > actCol) {
-                actionResponse.setMessage("Cannot access col '" + col + "' , file have '" + actCol + "' columns, please verify.", FailureCategories.Category.INVALID_DATA);
+                actionResponse.setMessage("Cannot access col '" + col + "' , file have '" + actCol + "' columns, please verify.", FailureCategories.Category.INVALID_TEST_DATA);
                 actionResponse.setExecutionResult(ExecutionResult.FAILED);
                 return actionResponse;
             }
@@ -71,8 +72,10 @@ public class CustomReadCSVFile extends General {
             String[] data = new String[rowCount];
             br = new BufferedReader(new FileReader(filepath));
             while ((line = br.readLine()) != null) {
-                //splitting each line by com and storing it in array
-                //getting (column-1)th from split line array and storing it in data
+                /*
+                    splitting each line by comma and storing it in array
+                    getting (column-1)th from split line array and storing it in data
+                */
                 String[] splitLine = line.split(splitBy);
                 data[i] = splitLine[col - 1];
                 i = i + 1;
@@ -93,7 +96,6 @@ public class CustomReadCSVFile extends General {
             applicationLogger.writeToErrorLog(e);
             actionResponse.setExecutionResult(ExecutionResult.FAILED);
         }
-        actionResponse.setExecutionResult(ExecutionResult.PASSED);
         return actionResponse;
     }
 }
