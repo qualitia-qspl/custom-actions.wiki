@@ -8,7 +8,7 @@ import com.webdriverfw.Wrappers.General;
 public class RGBtoHex extends General{
     /**
      * This action converts RGB value given as input into the equivalent HEX value
-     * @param RGBString - RGB value that is to be converted in HEX
+     * @param RGBString - RGB value that is to be converted in HEX. Example input: #RGB(0,255,255)
      * @param keyHexString - key to store HEX value
      * @return
      */
@@ -27,13 +27,10 @@ public class RGBtoHex extends General{
 
             /*
             The array is then parsed by parts in loop to calculate the equivalent HEX value.
-            Final it is combined to calculate a final HEX value.
+            Final Hex value is calculated
              */
-            String finalHexVAlue = "";
-            for (String a : str1) {
-                String calculatedHex = calculateHex(a);
-                finalHexVAlue = finalHexVAlue + calculatedHex;
-            }
+            String finalHexVAlue = String.format("#%02X%02X%02X", Integer.parseInt(str1[0]), Integer.parseInt(str1[1]),
+                    Integer.parseInt(str1[2]));
 
             /*
             The Final output is stored in key.
@@ -50,20 +47,4 @@ public class RGBtoHex extends General{
         return actionResponse;
     }
 
-    /*
-    Converts the given colour code into its equivalent hexadecimal number
-     */
-    private String calculateHex(String a) {
-        String strHex = "";
-        String arrHex[] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F" };
-
-        int integerRGB = Integer.parseInt(a);
-        int j = integerRGB / 16;
-        float f = (float)integerRGB /16;
-        float k = (f-(float)j) * 16;
-        int m = (int) k;
-        strHex = strHex + arrHex[j] + arrHex[m];
-
-        return strHex;
-    }
 }
