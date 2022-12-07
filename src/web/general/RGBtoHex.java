@@ -23,14 +23,14 @@ public class RGBtoHex extends General{
             R, G and B and then are stored in an array
              */
             String substringRGB = RGBString.substring(5, RGBString.length() - 1);
-            String str1[] = substringRGB.split(", ");
+            String arrayRGB[] = substringRGB.split(", ");
 
             /*
             The array is then parsed by parts in loop to calculate the equivalent HEX value.
             Final Hex value is calculated
              */
-            String finalHexVAlue = String.format("#%02X%02X%02X", Integer.parseInt(str1[0]), Integer.parseInt(str1[1]),
-                    Integer.parseInt(str1[2]));
+            String finalHexVAlue = String.format("#%02X%02X%02X", Integer.parseInt(arrayRGB[0]), Integer.parseInt(arrayRGB[1]),
+                    Integer.parseInt(arrayRGB[2]));
 
             /*
             The Final output is stored in key.
