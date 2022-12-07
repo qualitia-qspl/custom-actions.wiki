@@ -19,6 +19,7 @@ public class CustomReadCSVFile extends General {
     /**
      * This action will read csv file and store the data of particular column which is given as parameter.
      * Stored data is separated by "^" in key.
+     * All parameters are mandatory.
      *
      * @param filepath location of csv file
      * @param column   column of csv file, start from 1
@@ -38,15 +39,10 @@ public class CustomReadCSVFile extends General {
             actionResponse.setExecutionResult(ExecutionResult.FAILED);
             return actionResponse;
         }
-        //checking for filepath is empty or not
-        if (StringUtils.isNullOrEmpty(filepath)) {
-            actionResponse.setMessage("The filepath passed is not valid, please Verify.", FailureCategories.Category.INVALID_TEST_DATA);
-            actionResponse.setExecutionResult(ExecutionResult.FAILED);
-            return actionResponse;
-        }
+
         //checking for correct extension of file
         if (!FilenameUtils.getExtension(filepath).equals("csv")) {
-            actionResponse.setMessage("The file extension is not valid, please Verify.", FailureCategories.Category.INCORRECT_DATA_FORMAT);
+            actionResponse.setMessage("The file extension is not valid, please Verify.", FailureCategories.Category.UNSUPPORTED_ACTION);
             actionResponse.setExecutionResult(ExecutionResult.FAILED);
             return actionResponse;
         }
@@ -55,15 +51,15 @@ public class CustomReadCSVFile extends General {
             BufferedReader br = new BufferedReader(new FileReader(filepath));
             int i = 0, rowCount = 0;
             //calculating actual column count by length of each line separated by comma
-            int actCol = br.readLine().split(splitBy).length;
+            int actualColumnsPresent = br.readLine().split(splitBy).length;
             // getting row count by counting lines
             while (br.readLine() != null) {
                 rowCount++;
             }
 
             //checking if given column is smaller or equal than actual columns
-            if (col > actCol) {
-                actionResponse.setMessage("Cannot access col '" + col + "' , file have '" + actCol + "' columns, please verify.", FailureCategories.Category.INVALID_TEST_DATA);
+            if (col > actualColumnsPresent) {
+                actionResponse.setMessage("Cannot access col '" + col + "' , file have '" + actualColumnsPresent + "' columns, please verify.", FailureCategories.Category.INVALID_TEST_DATA);
                 actionResponse.setExecutionResult(ExecutionResult.FAILED);
                 return actionResponse;
             }
@@ -71,6 +67,7 @@ public class CustomReadCSVFile extends General {
             // data array to store column data present in csv
             String[] data = new String[rowCount];
             br = new BufferedReader(new FileReader(filepath));
+            br.readLine();
             while ((line = br.readLine()) != null) {
                 /*
                     splitting each line by comma and storing it in array
