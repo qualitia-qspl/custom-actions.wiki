@@ -22,8 +22,8 @@ public class RGBtoHex extends General{
             The following code is used to split the RGB input into the three digit notation
             R, G and B and then are stored in an array
              */
-            String substringRGB = RGBString.substring(5, RGBString.length() - 1);
-            String arrayRGB[] = substringRGB.split(", ");
+            String substringRGB = RGBString.substring(5, RGBString.length() - 1).trim();
+            String arrayRGB[] = substringRGB.split(",");
 
             /*
             The array is then parsed by parts in loop to calculate the equivalent HEX value.
