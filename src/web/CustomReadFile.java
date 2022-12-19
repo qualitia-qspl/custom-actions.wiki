@@ -15,7 +15,7 @@ import org.apache.poi.ss.usermodel.Row;
 
 import java.io.*;
 
-public class CustomReadCSVFile extends General {
+public class CustomReadFile extends General {
 
     /**
      * This action will read csv, xls and xlsx file and store the data of particular column which is given as parameter.
@@ -25,9 +25,9 @@ public class CustomReadCSVFile extends General {
      * @param filepath location of file
      * @param column   column number to be stored, start from 1
      * @param key      to store data
-     * @return
+     * @return actionResponse
      */
-    public ActionResponse readCSVDataByColumn(String filepath, String column, String key) {
+    public ActionResponse readFileDataByColumn(String filepath, String column, String key) {
         ActionResponse actionResponse = getActionResponse();
         ApplicationLogger applicationLogger = actionResponse.getApplicationLogger();
 
@@ -84,7 +84,7 @@ public class CustomReadCSVFile extends General {
                 //converting data array in string, separated by "^"
                 result = FwUtil.convertToArrayString(data);
             } else if (FilenameUtils.getExtension(filepath).equals("xls") || FilenameUtils.getExtension(filepath).equals("xlsx")) {
-                FileInputStream fis = new FileInputStream(new File("C:\\Users\\gaurav.kumar\\Downloads\\file1.xls"));
+                FileInputStream fis = new FileInputStream(filepath);
                 HSSFWorkbook wb = new HSSFWorkbook(fis);
                 HSSFSheet sheet = wb.getSheetAt(0);
 
