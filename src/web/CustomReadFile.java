@@ -12,22 +12,65 @@ import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import java.io.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CustomReadFile extends General {
+
+    /**
+     * This method get the value of particular column, store it in list and return by converting it into String
+     * @param sheet, type of sheet (HSSFSheet for .xls and XSSFSheet for .xlsx)
+     * @param col, column number
+     * @return String data
+     */
+    String getColumnData(Sheet sheet, Integer col) {
+
+        // list to store cell value
+        List<String> cellValueList = new ArrayList();
+        for (int rowNum = 1; rowNum <= sheet.getLastRowNum(); rowNum++) {
+            Row row = sheet.getRow(rowNum);
+            if (row != null) {
+                //getting cell of (column-1)th column from each row
+                Cell cell = row.getCell(col - 1);
+                if (cell != null) {
+                    cellValueList.add(cell.getStringCellValue());
+                }
+            }
+        }
+        // converting list to array
+        Object[] cellValueArray = cellValueList.toArray();
+
+        //converting data array in string, separated by "^"
+        StringBuilder items = new StringBuilder();
+        for(int k = 0; k < cellValueArray.length; ++k) {
+            if(cellValueArray[k]!=null) {
+                items.append(cellValueArray[k]);
+            }
+            if (cellValueArray.length != k + 1) {
+                items.append('^');
+            }
+        }
+        return items.toString();
+
+    }
 
     /**
      * This action will read csv, xls and xlsx file and store the data of particular column which is given as parameter.
      * Stored data is separated by "^" in key.
      * All parameters are mandatory.
      *
-     * @param filepath location of file
+     * @param filePath location of file
      * @param column   column number to be stored, start from 1
+     * @param sheetName name of the sheet
      * @param key      to store data
      * @return actionResponse
      */
-    public ActionResponse readFileDataByColumn(String filepath, String column, String key) {
+    public ActionResponse readFileDataByColumn(String filePath, String column, String sheetName, String key) {
         ActionResponse actionResponse = getActionResponse();
         ApplicationLogger applicationLogger = actionResponse.getApplicationLogger();
 
@@ -42,7 +85,7 @@ public class CustomReadFile extends General {
         }
 
         //checking for correct extension of file
-        if (!(FilenameUtils.getExtension(filepath).equals("csv") || FilenameUtils.getExtension(filepath).equals("xls") || FilenameUtils.getExtension(filepath).equals("xlsx"))) {
+        if (!(FilenameUtils.getExtension(filePath).equals("csv") || FilenameUtils.getExtension(filePath).equals("xls") || FilenameUtils.getExtension(filePath).equals("xlsx"))) {
             actionResponse.setMessage("The file extension is not valid, please Verify.", FailureCategories.Category.UNSUPPORTED_ACTION);
             actionResponse.setExecutionResult(ExecutionResult.FAILED);
             return actionResponse;
@@ -51,8 +94,8 @@ public class CustomReadFile extends General {
         try {
             String result = "";
             int col = Integer.parseInt(column);
-            if (FilenameUtils.getExtension(filepath).equals("csv")) {
-                BufferedReader br = new BufferedReader(new FileReader(filepath));
+            if (FilenameUtils.getExtension(filePath).equals("csv")) {
+                BufferedReader br = new BufferedReader(new FileReader(filePath));
                 int i = 0, rowCount = 0;
                 //calculating actual column count by length of each line separated by comma
                 int actualColumnsPresent = br.readLine().split(splitBy).length;
@@ -70,46 +113,41 @@ public class CustomReadFile extends General {
 
                 // data array to store column data present in csv
                 String[] data = new String[rowCount];
-                br = new BufferedReader(new FileReader(filepath));
+                br = new BufferedReader(new FileReader(filePath));
                 br.readLine();
                 while ((line = br.readLine()) != null) {
-	            /*
-	                splitting each line by comma and storing it in array
-	                getting (column-1)th column from split line array and storing it in data
-	            */
+            /*
+                splitting each line by comma and storing it in array
+                getting (column-1)th column from split line array and storing it in data
+            */
                     String[] splitLine = line.split(splitBy);
                     data[i] = splitLine[col - 1];
                     i = i + 1;
                 }
                 //converting data array in string, separated by "^"
                 result = FwUtil.convertToArrayString(data);
-            } else if (FilenameUtils.getExtension(filepath).equals("xls") || FilenameUtils.getExtension(filepath).equals("xlsx")) {
-                FileInputStream fis = new FileInputStream(filepath);
-                HSSFWorkbook wb = new HSSFWorkbook(fis);
-                HSSFSheet sheet = wb.getSheetAt(0);
+            } else if (FilenameUtils.getExtension(filePath).equals("xls") || FilenameUtils.getExtension(filePath).equals("xlsx")) {
+                FileInputStream fis = new FileInputStream(filePath);
 
-                //getting rowCount of sheet
-                int i = 0, rowCount = 0;
-                for (Row row : sheet) {
-                    Cell cell = row.getCell(0);
-                    if (cell != null) {
-                        rowCount++;
+                if(FilenameUtils.getExtension(filePath).equals("xls")) {
+                    HSSFWorkbook wb = new HSSFWorkbook(fis);
+                    HSSFSheet hSSFSheet = wb.getSheet(sheetName);
+                    if (hSSFSheet == null) {
+                        actionResponse.setMessage(" The Sheet named '" + sheetName + "' doesnt exist. Please verify", FailureCategories.Category.INVALID_TEST_DATA);
+                        return actionResponse;
                     }
-                }
-                String[] data = new String[rowCount - 1];
-                for (int rowNum = 1; rowNum <= sheet.getLastRowNum(); rowNum++) {
-                    Row row = sheet.getRow(rowNum);
-                    if (row != null) {
-                        //getting cell of (column-1)th column from each row
-                        Cell cell = row.getCell(col - 1);
-                        if (cell != null) {
-                            data[i] = cell.getStringCellValue();
-                            i++;
-                        }
+                    result = getColumnData(hSSFSheet, col);
+
+                } else {
+                    XSSFWorkbook xssfWorkbook = new XSSFWorkbook(fis);
+                    XSSFSheet xSSFSheet = xssfWorkbook.getSheet(sheetName);
+                    if (xSSFSheet == null) {
+                        actionResponse.setMessage(" The Sheet named '" + sheetName + "' doesnt exist. Please verify", FailureCategories.Category.INVALID_TEST_DATA);
+                        return actionResponse;
                     }
+                    result = getColumnData(xSSFSheet, col);
                 }
-                //converting data array in string, separated by "^"
-                result = FwUtil.convertToArrayString(data);
+
             }
 
             //checking if result is getting stored, if not it will fail
